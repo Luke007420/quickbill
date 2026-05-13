@@ -1,18 +1,15 @@
 'use client';
 
-import { useState, useCallback, useEffect } from 'react';
+import { useState, useCallback } from 'react';
 import InvoiceForm from './components/InvoiceForm';
 import InvoicePreview from './components/InvoicePreview';
 import type { InvoiceData } from './types/invoice';
 import { getToday, getDueDateDefault, genId } from './utils/formatters';
 
-function getInitialInvoiceNumber(): string {
-  if (typeof window === 'undefined') return 'QB-0001';
-  const count = parseInt(localStorage.getItem('qb_count') ?? '1', 10);
-  return `QB-${String(count).padStart(4, '0')}`;
-}
-
 function buildInitialData(): InvoiceData {
+  const count = typeof window !== 'undefined'
+    ? parseInt(localStorage.getItem('qb_count') ?? '1', 10)
+    : 1;
   return {
     businessName: '',
     email: '',
@@ -21,7 +18,7 @@ function buildInitialData(): InvoiceData {
     clientName: '',
     clientEmail: '',
     clientAddress: '',
-    invoiceNumber: 'QB-0001',
+    invoiceNumber: `QB-${String(count).padStart(4, '0')}`,
     invoiceDate: getToday(),
     dueDate: getDueDateDefault(),
     currency: 'NZD',
@@ -35,11 +32,6 @@ function buildInitialData(): InvoiceData {
 export default function Home() {
   const [data, setData] = useState<InvoiceData>(buildInitialData);
   const [isGenerating, setIsGenerating] = useState(false);
-
-  useEffect(() => {
-    const count = parseInt(localStorage.getItem('qb_count') ?? '1', 10);
-    setData((prev) => ({ ...prev, invoiceNumber: `QB-${String(count).padStart(4, '0')}` }));
-  }, []);
 
   const handleDownload = useCallback(async () => {
     setIsGenerating(true);
